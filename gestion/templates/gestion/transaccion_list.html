@@ -1,0 +1,112 @@
+{% extends 'gestion/base.html' %}
+{% block title %}Transacciones — Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0"><i class="bi bi-arrow-left-right text-warning me-2"></i>Transacciones</h1>
+  <a href="{% url 'transaccion_create' %}" class="btn btn-warning text-dark">
+    <i class="bi bi-send me-1"></i>Nueva Transacción
+  </a>
+</div>
+
+<!-- Filtros por tipo -->
+<div class="mb-3 d-flex gap-2 flex-wrap">
+  <a href="{% url 'transaccion_list' %}"
+    class="btn btn-sm {% if not tipo_seleccionado %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+    Todos
+  </a>
+  <a href="?tipo=deposito"      class="btn btn-sm {% if tipo_seleccionado == 'deposito' %}btn-success{% else %}btn-outline-success{% endif %}">Depósito</a>
+  <a href="?tipo=retiro"        class="btn btn-sm {% if tipo_seleccionado == 'retiro' %}btn-danger{% else %}btn-outline-danger{% endif %}">Retiro</a>
+  <a href="?tipo=transferencia" class="btn btn-sm {% if tipo_seleccionado == 'transferencia' %}btn-primary{% else %}btn-outline-primary{% endif %}">Transferencia</a>
+  <a href="?tipo=pago"          class="btn btn-sm {% if tipo_seleccionado == 'pago' %}btn-info{% else %}btn-outline-info{% endif %}">Pago</a>
+</div>
+
+<!-- Estadísticas (annotate + aggregate) -->
+<div class="row g-3 mb-4">
+  {% for s in estadisticas %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small text-capitalize">{{ s.tipo }}</div>
+        <div class="fs-5 fw-bold">${{ s.total|floatformat:2 }}</div>
+        <div class="text-muted small">{{ s.cantidad }} op. · Prom. ${{ s.promedio|floatformat:0 }}</div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">Sin estadísticas aún.</div></div>
+  {% endfor %}
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Tipo</th><th>Cuenta Origen</th>
+          <th class="text-end">Monto</th><th>Categorías</th>
+          <th class="text-center">Estado</th><th>Fecha</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transacciones %}
+        <tr>
+          <td class="text-muted small">{{ t.id }}</td>
+          <td>
+            {% if t.tipo == 'deposito' %}<span class="badge bg-success">Depósito</span>
+            {% elif t.tipo == 'retiro' %}<span class="badge bg-danger">Retiro</span>
+            {% elif t.tipo == 'transferencia' %}<span class="badge bg-primary">Transferencia</span>
+            {% else %}<span class="badge bg-info text-dark">Pago</span>{% endif %}
+          </td>
+          <td class="font-monospace small">{{ t.cuenta.numero_cuenta }}</td>
+          <td class="text-end fw-bold">${{ t.monto|floatformat:2 }}</td>
+          <td>
+            {% for cat in t.categorias.all %}
+            <span class="badge" style="background-color: {{ cat.color }};">{{ cat.nombre }}</span>
+            {% empty %}—{% endfor %}
+          </td>
+          <td class="text-center">
+            {% if t.estado == 'completada' %}<span class="badge bg-success">Completada</span>
+            {% elif t.estado == 'pendiente' %}<span class="badge bg-warning text-dark">Pendiente</span>
+            {% elif t.estado == 'fallida' %}<span class="badge bg-danger">Fallida</span>
+            {% else %}<span class="badge bg-secondary">Cancelada</span>{% endif %}
+          </td>
+          <td class="text-muted small">{{ t.fecha|date:"d/m/Y H:i" }}</td>
+          <td class="text-center">
+            <a href="{% url 'transaccion_update' t.pk %}" class="btn btn-sm btn-outline-warning">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'transaccion_delete' t.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-2 d-block mb-2"></i>Sin transacciones registradas.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-3">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&tipo={{ tipo_seleccionado }}">Anterior</a></li>
+    {% endif %}
+    <li class="page-item active">
+      <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    </li>
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&tipo={{ tipo_seleccionado }}">Siguiente</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

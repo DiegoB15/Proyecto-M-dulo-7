@@ -1,0 +1,93 @@
+/* ═══════════════════════════════════════════════════════
+  Alke Wallet — static/css/style.css
+  Archivo estático global del proyecto
+   ═══════════════════════════════════════════════════════ */
+
+body {
+  background-color: #f5f7fa;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ── HEADER ─────────────────────────────────────────── */
+header nav.navbar {
+  min-height: 62px;
+}
+
+header .navbar-brand {
+  font-size: 1.2rem;
+  letter-spacing: .4px;
+}
+
+header .nav-link.active {
+  font-weight: 600;
+  background: rgba(255, 255, 255, .12);
+  border-radius: 6px;
+}
+
+/* ── MAIN ───────────────────────────────────────────── */
+main {
+  padding-bottom: 2.5rem;
+}
+
+/* ── FOOTER ─────────────────────────────────────────── */
+footer {
+  font-size: .85rem;
+}
+
+footer a:hover {
+  opacity: 1 !important;
+  text-decoration: underline !important;
+}
+
+/* ── Cards ──────────────────────────────────────────── */
+.card {
+  border-radius: 12px;
+}
+
+.card-header {
+  border-radius: 12px 12px 0 0 !important;
+}
+
+/* ── Tables ─────────────────────────────────────────── */
+.table th {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: #6c757d;
+  font-weight: 600;
+}
+
+/* ── Buttons ────────────────────────────────────────── */
+.btn {
+  border-radius: 8px;
+}
+
+/* ── Forms ──────────────────────────────────────────── */
+.form-control,
+.form-select {
+  border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .15);
+}
+
+/* ── Badges ─────────────────────────────────────────── */
+.badge {
+  font-size: .73rem;
+  font-weight: 500;
+  padding: .35em .65em;
+}
+
+/* ── Pagination ─────────────────────────────────────── */
+.pagination .page-link {
+  border-radius: 6px !important;
+  margin: 0 2px;
+}
+
+/* ── Monospace (números de cuenta) ──────────────────── */
+.font-monospace {
+  font-size: .88rem;
+}

@@ -1,0 +1,159 @@
+{% extends 'gestion/base.html' %}
+{% block title %}Dashboard — Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0"><i class="bi bi-speedometer2 text-primary me-2"></i>Dashboard</h1>
+  <span class="text-muted small">Bienvenido, <strong>{{ request.user.username }}</strong></span>
+</div>
+
+<!-- Tarjetas de resumen -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+          <i class="bi bi-people text-primary fs-4"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Clientes Activos</div>
+          <div class="fs-3 fw-bold text-primary">{{ total_clientes }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="bg-success bg-opacity-10 rounded-circle p-3">
+          <i class="bi bi-credit-card text-success fs-4"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Cuentas Activas</div>
+          <div class="fs-3 fw-bold text-success">{{ total_cuentas }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="bg-warning bg-opacity-10 rounded-circle p-3">
+          <i class="bi bi-arrow-left-right text-warning fs-4"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Transacciones</div>
+          <div class="fs-3 fw-bold text-warning">{{ total_transacciones }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="bg-info bg-opacity-10 rounded-circle p-3">
+          <i class="bi bi-currency-dollar text-info fs-4"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Saldo Global</div>
+          <div class="fs-4 fw-bold text-info">${{ saldo_global|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Últimas transacciones -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom fw-semibold">
+        <i class="bi bi-clock-history text-secondary me-1"></i> Últimas Transacciones
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Tipo</th><th>Cuenta</th><th>Monto</th><th>Estado</th><th>Fecha</th></tr>
+          </thead>
+          <tbody>
+            {% for t in ultimas_transacciones %}
+            <tr>
+              <td>
+                {% if t.tipo == 'deposito' %}<span class="badge bg-success">Depósito</span>
+                {% elif t.tipo == 'retiro' %}<span class="badge bg-danger">Retiro</span>
+                {% elif t.tipo == 'transferencia' %}<span class="badge bg-primary">Transferencia</span>
+                {% else %}<span class="badge bg-secondary">{{ t.get_tipo_display }}</span>{% endif %}
+              </td>
+              <td class="font-monospace small">{{ t.cuenta.numero_cuenta }}</td>
+              <td class="fw-semibold">${{ t.monto|floatformat:2 }}</td>
+              <td>
+                {% if t.estado == 'completada' %}<i class="bi bi-check-circle text-success"></i>
+                {% elif t.estado == 'pendiente' %}<i class="bi bi-hourglass text-warning"></i>
+                {% else %}<i class="bi bi-x-circle text-danger"></i>{% endif %}
+                {{ t.get_estado_display }}
+              </td>
+              <td class="text-muted small">{{ t.fecha|date:"d/m/Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">Sin transacciones aún.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer bg-white text-end">
+        <a href="{% url 'transaccion_list' %}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel lateral -->
+  <div class="col-lg-4">
+    <!-- Resumen SQL -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom fw-semibold">
+        <i class="bi bi-bar-chart text-secondary me-1"></i> Resumen por Tipo
+        <small class="text-muted">(SQL cursor)</small>
+      </div>
+      <div class="card-body">
+        {% if resumen_por_tipo %}
+          {% for fila in resumen_por_tipo %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="fw-semibold text-capitalize">{{ fila.0 }}</span>
+              <span class="text-muted">{{ fila.1 }} op.</span>
+            </div>
+            <div class="progress" style="height: 7px;">
+              <div class="progress-bar bg-primary" style="width: 65%;"></div>
+            </div>
+            <div class="text-muted small mt-1 text-end">${{ fila.2|floatformat:2 }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted text-center py-3 mb-0">Sin datos aún.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Acciones rápidas -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom fw-semibold">
+        <i class="bi bi-lightning text-secondary me-1"></i> Acciones Rápidas
+      </div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url 'cliente_create' %}"     class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-person-plus me-1"></i> Nuevo Cliente
+        </a>
+        <a href="{% url 'cuenta_create' %}"      class="btn btn-outline-success btn-sm">
+          <i class="bi bi-plus-circle me-1"></i> Nueva Cuenta
+        </a>
+        <a href="{% url 'transaccion_create' %}" class="btn btn-outline-warning btn-sm">
+          <i class="bi bi-send me-1"></i> Nueva Transacción
+        </a>
+        <a href="{% url 'categoria_create' %}"   class="btn btn-outline-info btn-sm">
+          <i class="bi bi-tag me-1"></i> Nueva Categoría
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
